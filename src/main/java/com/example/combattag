@@ -1,0 +1,186 @@
+@EventHandler(priority = EventPriority.LOWEST)
+    public void onPotionUse(PlayerInteractEvent event) {
+        Player player = event.getPlayer();
+        if (event.getItem() == null) return;
+        
+        Material mat = event.getItem().getType();
+        if (mat == Material.POTION  mat == Material.SPLASH_POTION  mat == Material.LINGERING_POTION) {
+            if (event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK) {
+                if (hasItemCooldown(player, mat)) {
+                    event.setCancelled(true);
+                    return;
+                }
+                if (combatTime.containsKey(player.getUniqueId())) {
+                    setItemCooldown(player, Material.POTION, 5);
+                    setItemCooldown(player, Material.SPLASH_POTION, 5);
+                    setItemCooldown(player, Material.LINGERING_POTION, 5);
+                }
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onProjectileLaunch(ProjectileLaunchEvent event) {
+        if (!(event.getEntity().getShooter() instanceof Player)) return;
+        Player player = (Player) event.getEntity().getShooter();
+        
+        if (event.getEntity() instanceof EnderPearl) {
+            if (hasItemCooldown(player, Material.ENDER_PEARL)) {
+                event.setCancelled(true);
+                return;
+            }
+            if (combatTime.containsKey(player.getUniqueId())) {
+                setItemCooldown(player, Material.ENDER_PEARL, 15);
+            }
+        }
+        
+        if (event.getEntity().getType() == org.bukkit.entity.EntityType.ARROW) {
+            if (player.getInventory().getItemInMainHand().getType() == Material.BOW || 
+                player.getInventory().getItemInOffHand().getType() == Material.BOW) {
+                if (hasItemCooldown(player, Material.BOW)) {
+                    event.setCancelled(true);
+                    return;
+                }
+                if (combatTime.containsKey(player.getUniqueId())) {
+                    setItemCooldown(player, Material.BOW, 2);
+                }
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onTotemResurrect(EntityResurrectEvent event) {
+        if (!(event.getEntity() instanceof Player)) return;
+        Player player = (Player) event.getEntity();
+
+        if (hasItemCooldown(player, Material.TOTEM_OF_UNDYING)) {
+            event.setCancelled(true);
+            return;
+        }
+
+        if (combatTime.containsKey(player.getUniqueId())) {
+            setItemCooldown(player, Material.TOTEM_OF_UNDYING, 5);
+        }
+    }
+
+    private void updateBossBar(Player player, int timeLeft) {
+        UUID uuid = player.getUniqueId();
+        float progress = (float) timeLeft / COMBAT_DURATION;
+        if (progress > 1.0f) progress = 1.0f;
+        if (progress < 0.0f) progress = 0.0f;
+
+        Component title = MiniMessage.miniMessage().deserialize(
+                "<red><bold>РЕЖИМ БОЯ</bold> <gray>• <gold>Осталось: <white>" + timeLeft + "с"
+        );
+
+        BossBar bossBar = combatBars.get(uuid);
+        if (bossBar == null) {
+            bossBar = BossBar.bossBar(title, progress, BossBar.Color.RED, BossBar.Overlay.PROGRESS);
+            player.showBossBar(bossBar);
+            combatBars.put(uuid, bossBar);
+        } else {
+            bossBar.name(title);
+            bossBar.progress(progress);
+        }
+    }
+
+    private void removeBossBar(UUID uuid, Player player) {
+        BossBar bossBar = combatBars.remove(uuid);
+        if (bossBar != null && player != null) {
+            player.hideBossBar(bossBar);
+        }
+    }
+}
+@EventHandler(priority = EventPriority.LOWEST)
+    public void onPotionUse(PlayerInteractEvent event) {
+        Player player = event.getPlayer();
+        if (event.getItem() == null) return;
+        
+        Material mat = event.getItem().getType();
+        if (mat == Material.POTION  mat == Material.SPLASH_POTION  mat == Material.LINGERING_POTION) {
+            if (event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK) {
+                if (hasItemCooldown(player, mat)) {
+                    event.setCancelled(true);
+                    return;
+                }
+                if (combatTime.containsKey(player.getUniqueId())) {
+                    setItemCooldown(player, Material.POTION, 5);
+                    setItemCooldown(player, Material.SPLASH_POTION, 5);
+                    setItemCooldown(player, Material.LINGERING_POTION, 5);
+                }
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onProjectileLaunch(ProjectileLaunchEvent event) {
+        if (!(event.getEntity().getShooter() instanceof Player)) return;
+        Player player = (Player) event.getEntity().getShooter();
+        
+        if (event.getEntity() instanceof EnderPearl) {
+            if (hasItemCooldown(player, Material.ENDER_PEARL)) {
+                event.setCancelled(true);
+                return;
+            }
+            if (combatTime.containsKey(player.getUniqueId())) {
+                setItemCooldown(player, Material.ENDER_PEARL, 15);
+            }
+        }
+        
+        if (event.getEntity().getType() == org.bukkit.entity.EntityType.ARROW) {
+            if (player.getInventory().getItemInMainHand().getType() == Material.BOW || 
+                player.getInventory().getItemInOffHand().getType() == Material.BOW) {
+                if (hasItemCooldown(player, Material.BOW)) {
+                    event.setCancelled(true);
+                    return;
+                }
+                if (combatTime.containsKey(player.getUniqueId())) {
+                    setItemCooldown(player, Material.BOW, 2);
+                }
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onTotemResurrect(EntityResurrectEvent event) {
+        if (!(event.getEntity() instanceof Player)) return;
+        Player player = (Player) event.getEntity();
+
+        if (hasItemCooldown(player, Material.TOTEM_OF_UNDYING)) {
+            event.setCancelled(true);
+            return;
+        }
+
+        if (combatTime.containsKey(player.getUniqueId())) {
+            setItemCooldown(player, Material.TOTEM_OF_UNDYING, 5);
+        }
+    }
+
+    private void updateBossBar(Player player, int timeLeft) {
+        UUID uuid = player.getUniqueId();
+        float progress = (float) timeLeft / COMBAT_DURATION;
+        if (progress > 1.0f) progress = 1.0f;
+        if (progress < 0.0f) progress = 0.0f;
+
+        Component title = MiniMessage.miniMessage().deserialize(
+                "<red><bold>РЕЖИМ БОЯ</bold> <gray>• <gold>Осталось: <white>" + timeLeft + "с"
+        );
+
+        BossBar bossBar = combatBars.get(uuid);
+        if (bossBar == null) {
+            bossBar = BossBar.bossBar(title, progress, BossBar.Color.RED, BossBar.Overlay.PROGRESS);
+            player.showBossBar(bossBar);
+            combatBars.put(uuid, bossBar);
+        } else {
+            bossBar.name(title);
+            bossBar.progress(progress);
+        }
+    }
+
+    private void removeBossBar(UUID uuid, Player player) {
+        BossBar bossBar = combatBars.remove(uuid);
+        if (bossBar != null && player != null) {
+            player.hideBossBar(bossBar);
+        }
+    }
+}
